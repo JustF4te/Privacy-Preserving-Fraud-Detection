@@ -1,0 +1,32 @@
+services:
+  aggregator:
+    build:
+      context: ./Aggregator
+    container_name: a4aggregator
+    hostname: aggregator
+    tty: true
+    stdin_open: true
+
+  bank1:
+    build:
+      context: ./Bank1
+    container_name: a4bank1
+    hostname: bank1
+    tty: true
+    stdin_open: true
+
+  bank2:
+    build:
+      context: ./Bank2
+    container_name: a4bank2
+    hostname: bank2
+    tty: true
+    stdin_open: true
+
+  s:
+    build:
+      context: ./S
+    hostname: Hub
+    container_name: a4s
+    tty: true
+    stdin_open: true

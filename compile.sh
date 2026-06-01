@@ -1,0 +1,65 @@
+#!/bin/bash
+
+# EACH TIME YOU CHANGE MODEL, REBUILD COMPILE SCRIPT TO HAVE CONTAINERIZED ENVIRONMENT CORRECT
+# basically if needs be run /MP-SPDZ/compile.py model 
+# then replace the Programs files in each players directory
+
+# TODO NEED TO SOMEONE NOT INCLUDE CACHING OF PROGRAM LAYERS SUCH TAHT EACH TIME IT BUILDS IT RECOMPILES
+# OTHERWISE IT WILL NOT UPDATE IN CONTAINERIZED ENV. RIGHT NOW TO SEE THE EFFECTS OF CHANGING THE MODEL REQUIRES 
+# A FULL DOCKER-COMPOSE BUIlD --NO-CACHE
+
+rm -rf Aggregator/Player-Data/* 
+rm -rf Bank1/Player-Data/*
+rm -rf Bank2/Player-Data/*
+rm -rf S/Player-Data/*
+
+rm -rf Aggregator/Programs/*
+rm -rf Bank1/Programs/*
+rm -rf Bank2/Programs/*
+rm -rf S/Programs/*
+
+# cp ./model ./MP-SPDZ/Programs/Source/model.mpc
+cp ./model.mpc ./MP-SPDZ/Programs/Source/model.mpc
+cd MP-SPDZ
+./compile.py model
+cd ..
+
+cp -r ./MP-SPDZ/Programs/* Aggregator/Programs/
+cp -r ./MP-SPDZ/Programs/* Bank1/Programs/
+cp -r ./MP-SPDZ/Programs/* Bank2/Programs/
+cp -r ./MP-SPDZ/Programs/* S/Programs/
+
+./MP-SPDZ/Scripts/setup-ssl.sh 4
+# then copy these into respective folders
+
+cp Player-Data/*.pem Player-Data/*.0 Aggregator/Player-Data/
+cp Player-Data/*.pem Player-Data/*.0 Bank1/Player-Data/
+cp Player-Data/*.pem Player-Data/*.0 Bank2/Player-Data/
+cp Player-Data/*.pem Player-Data/*.0 S/Player-Data/
+
+# 2. Distribute the private keys (.key) ONLY to their rightful owners
+cp Player-Data/P0.key Aggregator/Player-Data/
+cp Player-Data/P1.key S/Player-Data/
+cp Player-Data/P2.key Bank1/Player-Data/
+cp Player-Data/P3.key Bank2/Player-Data/
+
+folders=("Aggregator" "S" "Bank1" "Bank2")
+
+# Loop through the array using the index as the Player ID (-p)
+for p in "${!folders[@]}"; do
+    dir="${folders[$p]}"
+    
+    # echo '#!/bin/bash' > "$dir/Programs/start.sh"
+    # echo "../semi-party.x -N 4 -p $p -h aggregator model -v" >> "$dir/Programs/start.sh"
+    echo '#!/bin/bash' > "$dir/Programs/start.sh"
+    echo "./semi-party.x -N 4 -p $p -OF . -h aggregator model -v" >> "$dir/Programs/start.sh"
+    
+    # Make the newly created script executable
+    chmod +x "$dir/Programs/start.sh"
+done
+
+# player datas
+echo "1231412" > Aggregator/Player-Data/Input-P0-0
+echo "100 500 200 600" > S/Player-Data/Input-P1-0
+echo "1" > Bank1/Player-Data/Input-P2-0
+echo "0" > Bank2/Player-Data/Input-P3-0
