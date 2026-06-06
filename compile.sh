@@ -24,10 +24,16 @@ cd MP-SPDZ
 ./compile.py model
 cd ..
 
-cp -r ./MP-SPDZ/Programs/* Aggregator/Programs/
-cp -r ./MP-SPDZ/Programs/* Bank1/Programs/
-cp -r ./MP-SPDZ/Programs/* Bank2/Programs/
-cp -r ./MP-SPDZ/Programs/* S/Programs/
+# Copy model.mpc source into each party's Programs/Source folder
+# so the Dockerfile can COPY it in during docker build
+mkdir -p Aggregator/Programs/Source
+mkdir -p Bank1/Programs/Source
+mkdir -p Bank2/Programs/Source
+mkdir -p S/Programs/Source
+cp ./model.mpc Aggregator/Programs/Source/model.mpc
+cp ./model.mpc Bank1/Programs/Source/model.mpc
+cp ./model.mpc Bank2/Programs/Source/model.mpc
+cp ./model.mpc S/Programs/Source/model.mpc
 
 ./MP-SPDZ/Scripts/setup-ssl.sh 4
 # then copy these into respective folders

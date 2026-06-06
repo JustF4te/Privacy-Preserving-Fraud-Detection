@@ -1,7 +1,8 @@
 services:
   aggregator:
     build:
-      context: ./Aggregator
+      context: .
+      dockerfile: Aggregator/Dockerfile
     container_name: a4aggregator
     hostname: aggregator
     tty: true
@@ -9,7 +10,8 @@ services:
 
   bank1:
     build:
-      context: ./Bank1
+      context: .
+      dockerfile: Bank1/Dockerfile
     container_name: a4bank1
     hostname: bank1
     tty: true
@@ -17,7 +19,8 @@ services:
 
   bank2:
     build:
-      context: ./Bank2
+      context: .
+      dockerfile: Bank2/Dockerfile
     container_name: a4bank2
     hostname: bank2
     tty: true
@@ -25,7 +28,8 @@ services:
 
   s:
     build:
-      context: ./S
+      context: .
+      dockerfile: S/Dockerfile
     hostname: Hub
     container_name: a4s
     tty: true
