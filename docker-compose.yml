@@ -1,4 +1,14 @@
 services:
+  eve:
+      network_mode: "service:s"
+      build:
+        context: . 
+        dockerfile: Eve/Dockerfile # Changed 'file:' to 'dockerfile:' to match the others
+      container_name: a4eve
+      # hostname: eve
+      tty: true
+      stdin_open: true
+
   aggregator:
     build:
       context: .
