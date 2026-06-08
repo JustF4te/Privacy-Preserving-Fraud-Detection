@@ -1,8 +1,5 @@
 # Privacy-Preserving Financial Fraud Detection
-# Party 0 = Aggregator (DP noise)
-# Party 1 = Hub (model update values + transaction weight)
-# Party 2 = Bank A (risk score of the sending account)
-# Party 3 = Bank B (risk score of the receiving account, before inheritance)
+# P0 = Aggregator (noise), P1 = Hub (updates + weight), P2 = Bank A, P3 = Bank B
 
 noise = sint.get_input_from(0)
 
@@ -10,17 +7,14 @@ tx_A_normal   = sint.get_input_from(1)
 tx_A_abnormal = sint.get_input_from(1)
 tx_B_normal   = sint.get_input_from(1)
 tx_B_abnormal = sint.get_input_from(1)
-tx_weight     = sint.get_input_from(1)  # how strongly money flow from A propagates risk to B (0-100)
+tx_weight     = sint.get_input_from(1)  # 0-100, how much of A's risk carries over to B
 
-risk_X     = sint.get_input_from(2)   # Bank A's risk score for the sender (0-100)
-risk_Y_own = sint.get_input_from(3)   # Bank B's own risk score for the receiver (0-100)
+risk_X     = sint.get_input_from(2)   # Bank A risk score (0-100)
+risk_Y_own = sint.get_input_from(3)   # Bank B risk score (0-100)
 
-# Risk propagation: receiver inherits a portion of sender's risk based on transaction weight
-# effective_B = 100 * risk_Y_own + tx_weight * risk_X
-# This avoids integer division while keeping everything at the same scale
+# risk propagation: scale rB by 100 to match tx_weight*rA scale, avoids integer division
 effective_B = sint(100) * risk_Y_own + tx_weight * risk_X
 
-# Scale both sides by 100 to match effective_B's scale
 update_A = sint(10000) * tx_A_normal + sint(100) * risk_X * (tx_A_abnormal - tx_A_normal)
 update_B = sint(10000) * tx_B_normal + effective_B * (tx_B_abnormal - tx_B_normal)
 

@@ -1,46 +1,53 @@
 services:
   eve:
-      network_mode: "service:s"
-      build:
-        context: . 
-        dockerfile: Eve/Dockerfile # Changed 'file:' to 'dockerfile:' to match the others
-      container_name: a4eve
-      # hostname: eve
-      tty: true
-      stdin_open: true
+    network_mode: "service:s"
+    build:
+      context: .
+      dockerfile: Eve/Dockerfile
+    container_name: a4eve
+    tty: true
+    stdin_open: true
 
   aggregator:
     build:
-      context: .
-      dockerfile: Aggregator/Dockerfile
+      context: ./Aggregator
+      dockerfile: Dockerfile
     container_name: a4aggregator
     hostname: aggregator
     tty: true
     stdin_open: true
+    volumes:
+      - ./Aggregator/Player-Data/Input-P0-0:/root/MP-SPDZ/Player-Data/Input-P0-0
 
   bank1:
     build:
-      context: .
-      dockerfile: Bank1/Dockerfile
+      context: ./Bank1
+      dockerfile: Dockerfile
     container_name: a4bank1
     hostname: bank1
     tty: true
     stdin_open: true
+    volumes:
+      - ./Bank1/Player-Data/Input-P2-0:/root/MP-SPDZ/Player-Data/Input-P2-0
 
   bank2:
     build:
-      context: .
-      dockerfile: Bank2/Dockerfile
+      context: ./Bank2
+      dockerfile: Dockerfile
     container_name: a4bank2
     hostname: bank2
     tty: true
     stdin_open: true
+    volumes:
+      - ./Bank2/Player-Data/Input-P3-0:/root/MP-SPDZ/Player-Data/Input-P3-0
 
   s:
     build:
-      context: .
-      dockerfile: S/Dockerfile
+      context: ./S
+      dockerfile: Dockerfile
     hostname: Hub
     container_name: a4s
     tty: true
     stdin_open: true
+    volumes:
+      - ./S/Player-Data/Input-P1-0:/root/MP-SPDZ/Player-Data/Input-P1-0

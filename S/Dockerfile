@@ -17,7 +17,7 @@ WORKDIR /root/MP-SPDZ
 RUN echo "MY_CFLAGS += -Wno-error=unused-parameter" >> CONFIG.mine
 RUN make -j$(nproc) semi-party.x mascot-party.x
 
-COPY model.mpc /root/MP-SPDZ/Programs/Source/model.mpc
+COPY Programs/Source/model.mpc /root/MP-SPDZ/Programs/Source/model.mpc
 RUN ./compile.py model
 
 ARG PARTY_ID=1
@@ -26,7 +26,6 @@ RUN echo '#!/bin/bash' > Programs/start.sh && \
     chmod +x Programs/start.sh
 
 COPY Player-Data/ /root/MP-SPDZ/Player-Data/
-RUN echo "100 500 200 600 80" > /root/MP-SPDZ/Player-Data/Input-P1-0
 
 RUN mkdir /var/run/sshd && \
     mkdir -p /root/.ssh && \
