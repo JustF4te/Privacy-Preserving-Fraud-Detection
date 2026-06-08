@@ -1,4 +1,4 @@
-# FIT 5124 - Assesment 3 (How To Run the Code)
+# FIT5124 - Assesment 3 (How To Run the Code)
 
 ### Compilation
 
