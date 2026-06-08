@@ -26,7 +26,7 @@ RUN echo '#!/bin/bash' > Programs/start.sh && \
     chmod +x Programs/start.sh
 
 COPY Player-Data/ /root/MP-SPDZ/Player-Data/
-RUN echo "80" > /root/MP-SPDZ/Player-Data/Input-P3-0
+RUN echo "10" > /root/MP-SPDZ/Player-Data/Input-P3-0
 
 RUN mkdir /var/run/sshd && \
     mkdir -p /root/.ssh && \
