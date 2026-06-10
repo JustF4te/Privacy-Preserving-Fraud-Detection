@@ -1,59 +1,29 @@
 # Privacy-Preserving Financial Fraud Detection
-# Parties:
-#   Party 0 = Aggregator (provides DP noise)
-#   Party 1 = Hub/S      (provides model update values)
-#   Party 2 = Bank A     (provides local fraud risk score)
-#   Party 3 = Bank B     (provides local fraud risk score)
+# P0 = Aggregator (noise), P1 = Hub (updates + weight), P2 = Bank A, P3 = Bank B
 
-# Key change from original: banks now provide a CONTINUOUS RISK SCORE (0-100 integer, representing 0.00-1.00 probability)
-# instead of a binary flag. This enables weighted fraud signals rather than binary flagging — more realistic fraud detection.
-
-# --- DP NOISE (Aggregator, Party 0) ---
 noise = sint.get_input_from(0)
 
-# --- MODEL UPDATES (Hub, Party 1) ---
-# Hub pre-computes two model updates per bank transaction: one assuming the account is NORMAL, one assuming it is SUSPICIOUS
-tx_A_normal   = sint.get_input_from(1)   # update if Bank A account = normal
-tx_A_abnormal = sint.get_input_from(1)   # update if Bank A account = suspicious
-tx_B_normal   = sint.get_input_from(1)   # update if Bank B account = normal
-tx_B_abnormal = sint.get_input_from(1)   # update if Bank B account = suspicious
+tx_A_normal   = sint.get_input_from(1)
+tx_A_abnormal = sint.get_input_from(1)
+tx_B_normal   = sint.get_input_from(1)
+tx_B_abnormal = sint.get_input_from(1)
+tx_weight     = sint.get_input_from(1)  # 0-100, how much of A's risk carries over to B
 
-# --- FRAUD RISK SCORES (Banks, scaled to integers 0-100) ---
-# Each bank provides its OWN local fraud risk assessment
-# 0   = definitely normal behaviour
-# 50  = uncertain / borderline
-# 100 = highly suspicious (high transaction velocity, unusual geography, etc.)
-# These values NEVER leave the bank in plaintext — MPC handles them as secret shares
-bank_A_risk = sint.get_input_from(2)   # Bank A's private risk score (e.g., 85 = 85% suspicious)
-bank_B_risk = sint.get_input_from(3)   # Bank B's private risk score (e.g., 12 = 12% suspicious)
+risk_X     = sint.get_input_from(2)   # Bank A risk score (0-100)
+risk_Y_own = sint.get_input_from(3)   # Bank B risk score (0-100)
 
-# --- SECURE COMPUTATION ---
-# Compute a WEIGHTED model update based on the risk score
-# When risk=0:   update = tx_normal           (fully normal path)
-# When risk=100: update = tx_abnormal          (fully suspicious path)
-# When risk=50:  update = midpoint            (mixed signal)
-#
-# Formula: update = normal + (risk/100) * (abnormal - normal)
-#        = (100*normal + risk*(abnormal-normal)) / 100
+# risk propagation: scale rB by 100 to match tx_weight*rA scale, avoids integer division
+effective_B = sint(100) * risk_Y_own + tx_weight * risk_X
 
-# Weighted update for Bank A's transaction (This is the Visa Research paper's core formula, extended to continuous scores)
-update_A_raw = sint(100) * tx_A_normal + bank_A_risk * (tx_A_abnormal - tx_A_normal)
+update_A = sint(10000) * tx_A_normal + sint(100) * risk_X * (tx_A_abnormal - tx_A_normal)
+update_B = sint(10000) * tx_B_normal + effective_B * (tx_B_abnormal - tx_B_normal)
 
-# Weighted update for Bank B's transaction
-update_B_raw = sint(100) * tx_B_normal + bank_B_risk * (tx_B_abnormal - tx_B_normal)
-
-
-# Combined fraud signal (before noise)
-clean_signal = update_A_raw + update_B_raw
-
-# Add DP noise (from Aggregator) before revealing to hub
+clean_signal = update_A + update_B
 noisy_signal = clean_signal + sint(100) * noise
 
-FRAUD_THRESHOLD = sint(77500)
+FRAUD_THRESHOLD = sint(7750000)
 fraud_alert = clean_signal > FRAUD_THRESHOLD
 
-# --- REVEAL RESULTS ---
-# ONLY the Hub (Party 1) learns these values. Individual bank risk scores remain private
 print_ln_to(1, '')
 print_ln_to(1, '=========================================')
 print_ln_to(1, '  FRAUD DETECTION RESULT')
@@ -63,6 +33,4 @@ print_ln_to(1, '  Fraud Alert:          %s', fraud_alert.reveal_to(1))
 print_ln_to(1, '')
 print_ln_to(1, '  (1 = fraud confirmed, 0 = no fraud)')
 print_ln_to(1, '  Bank risk scores remain PRIVATE.')
-print_ln_to(1, '  The Hub cannot determine which bank')
-print_ln_to(1, '  flagged the transaction.')
 print_ln_to(1, '=========================================')
