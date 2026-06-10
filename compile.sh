@@ -1,7 +1,11 @@
 #!/bin/bash
 
 # --- change inputs here to test different scenarios ---
-NOISE=1231412
+NOISE=$(python3 - <<'PY'
+import numpy as np
+print(int(np.random.laplace(loc=0, scale=50000)))
+PY
+)
 HUB_INPUTS="100 500 200 600 80"   # tx_A_normal tx_A_abnormal tx_B_normal tx_B_abnormal tx_weight
 BANK_A_RISK=85
 BANK_B_RISK=10
