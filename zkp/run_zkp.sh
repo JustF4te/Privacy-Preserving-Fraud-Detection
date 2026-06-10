@@ -1,6 +1,12 @@
 #!/bin/bash
 set -e
 
+if ! command -v snarkjs > /dev/null 2>&1; then
+    echo "Error: snarkjs is not installed."
+    echo "Install it using: npm install -g snarkjs"
+    exit 1
+fi
+
 echo "Running ZKP verification..."
 
 BANK_A_EXPECTED="$1"
