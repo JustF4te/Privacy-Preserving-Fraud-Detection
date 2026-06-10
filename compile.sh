@@ -3,7 +3,14 @@
 # --- change inputs here to test different scenarios ---
 NOISE=$(python3 - <<'PY'
 import numpy as np
-print(int(np.random.laplace(loc=0, scale=50000)))
+
+# Differential Privacy (Laplace mechanism) -- Dwork (2006)
+# Global sensitivity: max change in S when one risk score changes by 1 unit
+# At max weight w=100: S changes by 80000 per unit of rA, 40000 per unit of rB
+delta_f = 80000
+epsilon = 1.0
+scale = delta_f / (100 * epsilon)  # divide by 100 because S' = S + 100*n
+print(int(np.random.laplace(loc=0, scale=scale)))
 PY
 )
 HUB_INPUTS="100 500 200 600 80"   # tx_A_normal tx_A_abnormal tx_B_normal tx_B_abnormal tx_weight
