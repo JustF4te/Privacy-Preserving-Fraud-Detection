@@ -11,9 +11,9 @@ noise = -scale * math.copysign(1, u) * math.log(1 - 2 * abs(u))
 print(int(noise))
 PY
 )
-HUB_INPUTS="100 500 200 600 80"
-BANK_A_RISK=85
-BANK_B_RISK=10
+HUB_INPUTS="100 500 200 600 95"
+BANK_A_RISK=15
+BANK_B_RISK=15
 # ---
 
 echo "$NOISE"       > Aggregator/Player-Data/Input-P0-0
